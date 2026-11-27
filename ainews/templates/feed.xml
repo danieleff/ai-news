@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+<title>AI News (curated)</title>
+<link>{{ base_url }}</link>
+<description>Major and medium AI news: model releases, tools, benchmarks and reviews.</description>
+{% for s in stories %}
+<item>
+  <title>[{{ s.importance }}] {{ s.title }}</title>
+  <link>{{ s.main_url }}</link>
+  <guid isPermaLink="false">ainews-story-{{ s.id }}</guid>
+  <pubDate>{{ s.published_at|rfc822 }}</pubDate>
+  <category>{{ CATEGORY_LABELS.get(s.category, s.category) }}</category>
+  <description>{{ s.summary or '' }} Sources: {% for l in s.links[:6] %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}</description>
+</item>
+{% endfor %}
+</channel>
+</rss>

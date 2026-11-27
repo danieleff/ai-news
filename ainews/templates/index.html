@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+{% if view == 'feed' %}
+<form class="filters" method="get" action="{{ B }}/">
+  <div class="chips" role="group" aria-label="Category">
+    <a class="chip {% if not cat %}on{% endif %}" href="?imp={{ imp }}&q={{ q|urlencode }}">All</a>
+    {% for c in CATEGORIES %}
+    <a class="chip {% if cat == c %}on{% endif %}" href="?cat={{ c }}&imp={{ imp }}&q={{ q|urlencode }}">{{ CATEGORY_LABELS[c] }}</a>
+    {% endfor %}
+  </div>
+  <div class="row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search…" aria-label="Search">
+    <input type="hidden" name="cat" value="{{ cat }}">
+    <select name="imp" aria-label="Importance" onchange="this.form.submit()">
+      <option value="major" {% if imp == 'major' %}selected{% endif %}>Major only</option>
+      <option value="mm" {% if imp == 'mm' %}selected{% endif %}>Major + medium</option>
+      <option value="all" {% if imp == 'all' %}selected{% endif %}>Everything</option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="unread-only"> Unread only</label>
+    <button type="button" class="btn" id="mark-all">Mark visible read</button>
+  </div>
+</form>
+{% else %}
+<h1 class="page-title">Starred</h1>
+<p class="muted" id="starred-empty" hidden>Nothing starred yet. Use ☆ on a story to keep it here.</p>
+{% endif %}
+
+{% for day, stories in groups.items() %}
+<section class="day">
+  <h2 class="day-label">{{ day }}</h2>
+  {% for s in stories %}
+  <article class="card imp-{{ s.importance }}{% if not s.relevant %} irrelevant{% endif %}" data-id="{{ s.id }}">
+    <div class="meta">
+      <span class="badge {{ s.importance }}">{{ s.importance }}</span>
+      <a class="cat" href="{{ B }}/?cat={{ s.category }}">{{ CATEGORY_LABELS.get(s.category, s.category) }}</a>
+      <span class="age" title="{{ s.published_at|local }}">{{ s.published_at|age }} ago</span>
+    </div>
+    <h3 class="title"><a href="{{ s.main_url }}" target="_blank" rel="noopener" class="story-link">{{ s.title }}</a></h3>
+    {% if s.summary %}<p class="summary">{{ s.summary }}</p>{% endif %}
+    <div class="foot-row">
+      <div class="sources">
+        {% if s.source_count > 1 %}<span class="count" title="Reported by {{ s.source_count }} sources">{{ s.source_count }} sources</span>{% endif %}
+        {% for l in s.links[:6] %}
+        <a href="{{ l.url }}" target="_blank" rel="noopener" class="story-link">{{ l.name }}</a>{% if l.discussion_url and l.discussion_url != l.url %} <a href="{{ l.discussion_url }}" target="_blank" rel="noopener" class="disc story-link" title="Discussion">💬</a>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="actions">
+        <button type="button" class="icon star" aria-label="Star" title="Star">☆</button>
+        <button type="button" class="icon read" aria-label="Mark read" title="Mark read / unread">✓</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+{% if view == 'feed' %}<p class="muted empty">No stories match these filters yet.</p>{% endif %}
+{% endfor %}
+
+{% if view == 'feed' and (page > 0 or has_more) %}
+<nav class="pager">
+  {% if page > 0 %}<a class="btn" href="?cat={{ cat }}&imp={{ imp }}&q={{ q|urlencode }}&page={{ page - 1 }}">← Newer</a>{% endif %}
+  {% if has_more %}<a class="btn" href="?cat={{ cat }}&imp={{ imp }}&q={{ q|urlencode }}&page={{ page + 1 }}">Older →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

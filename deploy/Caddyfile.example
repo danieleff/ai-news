@@ -1,0 +1,18 @@
+# Snippet for serving the app at https://danieleff.com/news/ with Caddy.
+# The app expects the /news prefix to be kept when proxying.
+danieleff.com {
+	redir /news /news/ 308
+
+	handle /news/admin* {
+		basic_auth {
+			dani <bcrypt hash from `caddy hash-password`>
+		}
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle /news/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# ... the rest of the site
+}

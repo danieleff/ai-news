@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Stats · AI News{% endblock %}
+{% block content %}
+<h1 class="page-title">Stats</h1>
+<div class="tiles">
+  <div class="tile"><div class="label">Major stories</div><div class="value">{{ counts.major }}</div></div>
+  <div class="tile"><div class="label">Medium stories</div><div class="value">{{ counts.medium }}</div></div>
+  <div class="tile"><div class="label">Hidden (minor / off-topic)</div><div class="value">{{ counts.minor }}</div></div>
+  <div class="tile"><div class="label">New stories, last 24 h</div><div class="value">{{ counts.last_24h }}</div></div>
+  <div class="tile"><div class="label">Raw items stored</div><div class="value">{{ item_total }}</div></div>
+</div>
+
+<h2 class="sub">Feed by category, last 7 days</h2>
+<div class="bars">
+{% set top = (by_cat[0].n if by_cat else 1) %}
+{% for r in by_cat %}
+  <div class="bar-row"><span class="bar-label">{{ CATEGORY_LABELS.get(r.category, r.category) }}</span>
+    <span class="bar"><span style="width: {{ (100 * r.n / top)|round(1) }}%"></span></span><span class="bar-n">{{ r.n }}</span></div>
+{% endfor %}
+</div>
+
+<h2 class="sub">Claude usage (daily budget ${{ '%.2f'|format(budget) }})</h2>
+<div class="table-wrap">
+<table class="tbl">
+  <thead><tr><th>Day (UTC)</th><th class="num">Calls</th><th class="num">Items</th><th class="num">Input tok</th><th class="num">Output tok</th><th class="num">Cost</th></tr></thead>
+  <tbody>
+  {% for u in usage %}
+  <tr><td>{{ u.day }}</td><td class="num">{{ u.calls }}</td><td class="num">{{ u.items }}</td><td class="num">{{ '{:,}'.format(u.input) }}</td><td class="num">{{ '{:,}'.format(u.output) }}</td><td class="num">${{ '%.4f'|format(u.cost) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No usage yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2 class="sub">Recent runs</h2>
+<div class="table-wrap">
+<table class="tbl">
+  <thead><tr><th>Started</th><th class="num">Duration</th><th class="num">New items</th><th class="num">Classified</th><th class="num">Source errors</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr><td>{{ r.started_at|local }}</td>
+      <td class="num">{% if r.finished_at %}{{ (r.finished_at - r.started_at).total_seconds()|round(1) }} s{% else %}running{% endif %}</td>
+      <td class="num">{{ r.new_items }}</td><td class="num">{{ r.classified }}</td><td class="num">{{ r.errors }}</td><td>{{ r.note or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No runs yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

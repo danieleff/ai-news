@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AI News{% endblock %}</title>
+<meta name="description" content="Curated AI news: model releases, tools, benchmarks and reviews.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><path d='M9 23 15 9h2l6 14h-3l-1.4-3.5h-5.2L12 23Zm4.4-6h3.2L15 12.8Z' fill='white'/></svg>">
+<link rel="stylesheet" href="{{ B }}/static/style.css?v=3">
+<link rel="alternate" type="application/rss+xml" title="AI News" href="{{ B }}/feed.xml">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="{{ B }}/">AI&nbsp;News</a>
+    <nav>
+      <a href="{{ B }}/" {% if view == 'feed' %}aria-current="page"{% endif %}>Feed</a>
+      <a href="{{ B }}/starred" id="starred-link" {% if view == 'starred' %}aria-current="page"{% endif %}>Starred</a>
+      <a href="{{ B }}/sources" {% if view == 'sources' %}aria-current="page"{% endif %}>Sources</a>
+      <a href="{{ B }}/stats" {% if view == 'stats' %}aria-current="page"{% endif %}>Stats</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">Curated automatically every 30 minutes by Claude Haiku from labs, news sites and communities. Read/star state is stored in this browser only.</footer>
+<script src="{{ B }}/static/app.js?v=3" defer></script>
+</body>
+</html>

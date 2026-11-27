@@ -1,0 +1,19 @@
+[Unit]
+Description=AI News fetch and curate run
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ainews
+Group=ainews
+WorkingDirectory=/opt/ainews/app
+EnvironmentFile=/etc/ainews/env
+ExecStart=/opt/ainews/venv/bin/python -m ainews.pipeline
+TimeoutStartSec=20min
+MemoryMax=400M
+Nice=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
