@@ -42,7 +42,7 @@ ainews/            app package
   pipeline.py      the fetch -> cluster -> classify -> cleanup run
   web.py           web UI
 migrations/        SQL migrations, applied automatically at startup
-deploy/            systemd units, install script, Caddy example
+deploy/            systemd units, install script, nginx locations
 tests/             pytest unit tests
 ```
 
@@ -68,7 +68,7 @@ tests/             pytest unit tests
 
 - Install or update: `sudo ./deploy/install.sh` from a checkout. This rsyncs the code to
   `/opt/ainews/app`, updates the venv, installs the systemd units and restarts the web service.
-- Reverse proxy: see `deploy/Caddyfile.example`. Keep the `/news` prefix when proxying.
+- Reverse proxy: nginx, see `deploy/nginx-news.conf`. Keep the `/news` prefix when proxying.
 
 ## Operations
 
@@ -80,7 +80,7 @@ tests/             pytest unit tests
 | Next scheduled runs | `systemctl list-timers ainews-fetch.timer` |
 | DB shell | `sudo -u ainews psql ainews` |
 | Change the budget, key or model | edit `/etc/ainews/env`; the next fetch picks it up (restart `ainews-web` for web-side settings) |
-| Change the admin password | `caddy hash-password`, put the hash in the Caddyfile, `sudo systemctl reload caddy` |
+| Change the admin password | `sudo htpasswd -iB /etc/nginx/ainews.htpasswd dani` (no reload needed) |
 
 **Adding a source:** add a row to `SEED_SOURCES` in `ainews/sources.py` and redeploy. The built-in
 sources are upserted on every run, but whether a source is enabled is left as you set it on the
