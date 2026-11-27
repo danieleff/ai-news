@@ -62,6 +62,14 @@ SEED_SOURCES: list[tuple[str, str, str, float, dict]] = [
     ("Qwen", "rss", "https://qwenlm.github.io/blog/index.xml", 1.2, {}),
     ("GitHub Blog AI", "rss", "https://github.blog/ai-and-ml/feed/", 1.0, {}),
     ("Ollama", "html", "https://ollama.com/blog", 1.1, {"link_pattern": r"^/blog/[a-z0-9\-]+/?$"}),
+    ("Ollama new models", "html", "https://ollama.com/library?sort=newest", 1.0,
+     {"link_pattern": r"^/library/[a-z0-9.\-]+/?$"}),
+    ("LM Studio", "html", "https://lmstudio.ai/blog", 1.0, {"link_pattern": r"^/blog/[a-z0-9\-]+/?$"}),
+    ("ComfyUI", "rss", "https://blog.comfy.org/feed", 1.1, {}),
+    ("Black Forest Labs", "html", "https://bfl.ai/blog", 1.3, {"link_pattern": r"^/blog/[a-z0-9\-]+/?$"}),
+    ("fal", "rss", "https://blog.fal.ai/rss/", 0.9, {}),
+    ("Replicate", "rss", "https://replicate.com/blog/rss", 0.9, {}),
+    ("Together AI", "rss", "https://www.together.ai/blog/rss.xml", 0.9, {}),
     # Analysts and newsletters
     ("Simon Willison", "rss", "https://simonwillison.net/atom/everything/", 1.2, {}),
     ("Latent Space", "rss", "https://www.latent.space/feed", 1.1, {}),
@@ -74,14 +82,12 @@ SEED_SOURCES: list[tuple[str, str, str, float, dict]] = [
     ("TechCrunch AI", "rss", "https://techcrunch.com/category/artificial-intelligence/feed/", 0.9, {}),
     ("Ars Technica AI", "rss", "https://arstechnica.com/ai/feed/", 1.0, {}),
     ("VentureBeat AI", "rss", "https://venturebeat.com/category/ai/feed/", 0.9, {"browser_ua": True}),
-    # Community
-    ("Hacker News", "hn", "https://hn.algolia.com/api/v1/search_by_date", 1.0, {"min_points": 100}),
-    ("r/LocalLLaMA", "reddit", "https://www.reddit.com/r/LocalLLaMA", 1.1, {"min_score": 150}),
-    ("r/StableDiffusion", "reddit", "https://www.reddit.com/r/StableDiffusion", 1.0, {"min_score": 250}),
-    ("r/MachineLearning", "reddit", "https://www.reddit.com/r/MachineLearning", 1.0, {"min_score": 100}),
-    ("r/singularity", "reddit", "https://www.reddit.com/r/singularity", 0.8, {"min_score": 400}),
-    ("r/ChatGPTCoding", "reddit", "https://www.reddit.com/r/ChatGPTCoding", 0.9, {"min_score": 80}),
-    ("r/aivideo", "reddit", "https://www.reddit.com/r/aivideo", 0.7, {"min_score": 300}),
+    # Community. Reddit is not listed: since Nov 2025 its API needs approval (Responsible Builder
+    # Policy) and anonymous requests from servers get 403. fetch_reddit still works with approved
+    # credentials: add ("r/LocalLLaMA", "reddit", "https://www.reddit.com/r/LocalLLaMA", 1.1,
+    # {"min_score": 150}) and set REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET.
+    ("Hacker News", "hn", "https://hn.algolia.com/api/v1/search_by_date", 1.0, {"min_points": 60}),
+    ("Lobsters AI", "rss", "https://lobste.rs/t/ai.rss", 0.8, {}),
     ("HF Daily Papers", "hf_papers", "https://huggingface.co/api/daily_papers", 1.0, {"min_upvotes": 25}),
     ("HF Trending Models", "hf_models", "https://huggingface.co/api/models", 1.0,
      {"limit": 30, "max_age_days": 14, "min_likes": 50}),

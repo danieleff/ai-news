@@ -11,8 +11,8 @@ Live at <https://danieleff.com/news/>.
 Every 30 minutes, a systemd timer runs `python -m ainews.pipeline`, which does the following:
 
 1. **Fetch.** It reads about 35 sources: lab blogs (RSS, or scraped index pages when there is no
-   feed), news sites, newsletters, Hacker News (Algolia API), Reddit, Hugging Face Daily Papers
-   and Hugging Face trending models. Items older than 3 days are ignored. Each item is stored once,
+   feed), news sites, newsletters, Hacker News (Algolia API), Lobsters, Ollama's newest-models
+   list, Hugging Face Daily Papers and Hugging Face trending models. Items older than 3 days are ignored. Each item is stored once,
    keyed by its canonical URL.
 2. **Cluster.** A new item whose title closely matches an item of a recent story is attached to
    that story (word-set Jaccard similarity).
@@ -61,7 +61,7 @@ tests/             pytest unit tests
   DAILY_BUDGET_USD=0.50
   BASE_PATH=/news
   # DISPLAY_TZ=Europe/Berlin   (default UTC; used for day grouping)
-  # optional, Reddit blocks anonymous server requests:
+  # optional, only with approved Reddit API access:
   # REDDIT_CLIENT_ID=...
   # REDDIT_CLIENT_SECRET=...
   ```
@@ -92,9 +92,10 @@ admin page. Supported kinds:
 - `hn`, `reddit`, `hf_papers`, `hf_models`: options such as `min_points`, `min_score`,
   `min_upvotes` and `min_likes` go in `config`.
 
-**Reddit:** Reddit returns 403 to anonymous requests from most servers. Create a "script" app at
-<https://www.reddit.com/prefs/apps>, then set `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` in the
-env file.
+**Reddit:** not used. Since November 2025 Reddit's API needs approval under its Responsible
+Builder Policy, and anonymous requests from servers get 403. `fetch_reddit` still works with
+approved credentials: add a `reddit` source to `SEED_SOURCES` (there is an example in a comment)
+and set `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` in the env file.
 
 ## Development
 
