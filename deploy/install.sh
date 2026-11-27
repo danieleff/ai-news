@@ -30,6 +30,14 @@ systemctl enable --now ainews-fetch.timer
 systemctl enable ainews-web.service
 systemctl restart ainews-web.service
 
-sleep 2
-curl -fsS http://127.0.0.1:8000/news/healthz && echo
-echo "Installed. Trigger a fetch now with: systemctl start ainews-fetch.service"
+# Startup can take several seconds on a small VM; wait up to 30s before giving up.
+for _ in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1:8000/news/healthz 2>/dev/null; then
+    echo
+    echo "Installed. Trigger a fetch now with: systemctl start ainews-fetch.service"
+    exit 0
+  fi
+  sleep 1
+done
+echo "ainews-web did not become healthy; see: journalctl -u ainews-web -n 50" >&2
+exit 1
