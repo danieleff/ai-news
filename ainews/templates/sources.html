@@ -23,7 +23,7 @@
     <td><form method="post" action="{{ B }}/admin/sources/{{ s.id }}/toggle"><button class="btn small">{{ 'Disable' if s.enabled else 'Enable' }}</button></form></td>
     {% endif %}
   </tr>
-  {% if s.last_error and (not s.last_success_at or s.last_error_at > s.last_success_at) %}
+  {% if s.enabled and s.last_error and (not s.last_success_at or s.last_error_at > s.last_success_at) %}
   <tr class="errline"><td colspan="{{ 7 if admin else 6 }}">{{ s.last_error }}</td></tr>
   {% endif %}
   {% endfor %}
